@@ -36,7 +36,11 @@ Masaüstü sistem kurma ve laptop yapılandırma; parça uyumluluk denetimi, alt
 
 ## Arayüzü açma
 
-`index.html` dosyasını güncel bir WebGL destekli tarayıcıda aç. Katalog, arama, bütçe, uyumluluk, kayıtlar, laptop modu ve 3D montaj bu tek sayfada çalışır. Kayıtlar yalnızca açık tarayıcı profilinin yerel depolamasında tutulur; başka cihaza eşitlenmez. 3D görünümde fareyle sürükleyerek döndür, kaydırma tekerleğiyle yakınlaştır.
+`index.html` dosyasını güncel bir WebGL destekli tarayıcıda aç. Katalog, arama, bütçe, uyumluluk, kayıtlar, laptop modu ve 3D montaj bu tek sayfada çalışır. Aktif masaüstü ve laptop taslakları ile kayıtlı sistemler yalnızca bu tarayıcının yerel depolamasında tutulur; başka cihaza eşitlenmez. 3D görünümde fareyle sürükleyerek döndür, kaydırma tekerleğiyle yakınlaştır.
+
+## GitHub Pages yayını
+
+`.github/workflows/pages.yml`, `main` dalına her gönderimde statik siteyi yayımlar. İlk dağıtımı etkinleştirmek için depo ayarlarında **Settings → Pages → Build and deployment → Source → GitHub Actions** seçilmelidir. Dağıtım tamamlanınca adres `https://mehmettokmeci-design.github.io/pc-builder-pro/` olur.
 
 ## Şu anki sınırlar
 

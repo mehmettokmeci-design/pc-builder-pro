@@ -14,6 +14,16 @@
   ];
   const key = "pc-builder-pro:laptop:v1";
   const state = { brand: "MSI", series: "gaming", parts: { cpu: "r5", gpu: "rtx4050", ram: "16gb", ssd: "512gb", display: "fhd" } };
+  try {
+    const draft = JSON.parse(localStorage.getItem(key + ":draft") || "null");
+    if (draft && brands.includes(draft.brand) && series.some((item) => item.id === draft.series)) {
+      state.brand = draft.brand;
+      state.series = draft.series;
+      components.forEach((component) => {
+        if (component.choices.some((choice) => choice[0] === draft.parts?.[component.id])) state.parts[component.id] = draft.parts[component.id];
+      });
+    }
+  } catch { /* Bozuk taslak yerine varsayılan yapılandırmayı kullan. */ }
   const $ = (selector) => document.querySelector(selector);
   const money = (value) => new Intl.NumberFormat("tr-TR").format(value);
   const choiceFor = (component, id) => component.choices.find((choice) => choice[0] === id) || component.choices[0];
@@ -29,7 +39,7 @@
       button.className = "laptop-brand" + (state.brand === brand ? " laptop-brand--active" : "");
       button.textContent = brand;
       button.setAttribute("aria-pressed", String(state.brand === brand));
-      button.addEventListener("click", () => { state.brand = brand; render(); });
+      button.addEventListener("click", () => { state.brand = brand; render(); saveDraft(); });
       container.append(button);
     });
   }
@@ -56,11 +66,15 @@
         option.selected = state.parts[component.id] === id;
         select.append(option);
       });
-      select.addEventListener("change", () => { state.parts[component.id] = select.value; renderTotal(); });
+      select.addEventListener("change", () => { state.parts[component.id] = select.value; renderTotal(); saveDraft(); });
       label.append(title, select); container.append(label);
     });
   }
   function renderTotal() { $("#laptop-price").textContent = money(total()); }
+  function saveDraft() {
+    try { localStorage.setItem(key + ":draft", JSON.stringify({ brand: state.brand, series: state.series, parts: state.parts })); }
+    catch { window.PCUI.showToast("Laptop taslağı otomatik saklanamadı."); }
+  }
   function savedTotal(entry) {
     const savedSeries = series.find((item) => item.id === entry.series || item.label === entry.series);
     if (!savedSeries) return Number(entry.total) || 0;
@@ -83,6 +97,7 @@
       if (component.choices.some((choice) => choice[0] === savedId)) state.parts[component.id] = savedId;
     });
     render();
+    saveDraft();
     window.PCUI.showToast("Laptop taslağı yüklendi.");
   }
   function renderSaved() {
@@ -105,7 +120,7 @@
     });
   }
   function render() { renderBrands(); renderSeries(); renderOptions(); renderTotal(); }
-  $("#laptop-series").addEventListener("change", (event) => { state.series = event.target.value; renderTotal(); });
+  $("#laptop-series").addEventListener("change", (event) => { state.series = event.target.value; renderTotal(); saveDraft(); });
   $("#laptop-save").addEventListener("click", () => {
     const entries = listSaved();
     const partsSummary = components.map((component) => choiceFor(component, state.parts[component.id])[1]).join(" · ");
@@ -113,5 +128,6 @@
     try { localStorage.setItem(key, JSON.stringify(entries)); renderSaved(); window.PCUI.showToast("Laptop taslağı kaydedildi."); }
     catch { window.PCUI.showToast("Laptop taslağı tarayıcıya kaydedilemedi."); }
   });
+  saveDraft();
   render(); renderSaved();
 })();

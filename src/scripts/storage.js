@@ -1,6 +1,17 @@
 (() => {
   const KEY = "pc-builder-pro:v1";
+  const DRAFT_KEY = "pc-builder-pro:draft:v1";
   const api = {
+    loadDraft() {
+      try {
+        const value = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+        return value && typeof value === "object" ? value : null;
+      } catch { return null; }
+    },
+    saveDraft(draft) {
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); return true; }
+      catch { return false; }
+    },
     listBuilds() {
       try {
         const value = JSON.parse(localStorage.getItem(KEY) || "[]");

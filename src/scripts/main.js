@@ -9,6 +9,14 @@
   let budget = 1800;
   let threeScene = null;
   let selected = window.PCBuilder.createBuild().parts;
+  const savedDraft = window.PCStorage.loadDraft();
+  if (savedDraft && typeof savedDraft.parts === "object" && savedDraft.parts) {
+    catalog.categories.filter((category) => category.id !== "all").forEach((category) => {
+      const id = oldIds[savedDraft.parts[category.id]] || savedDraft.parts[category.id];
+      if (catalog.products.find((product) => product.id === id)?.category === category.id) selected[category.id] = id;
+    });
+    if (Number.isFinite(savedDraft.budget) && savedDraft.budget > 0) budget = Math.round(savedDraft.budget);
+  }
   const productImageRequests = new Map();
   const categoryImageRequests = new Map();
   let commonsRequestsInFlight = 0;
@@ -464,6 +472,7 @@
     });
   }
   function renderAll() {
+    window.PCStorage.saveDraft({ parts: { ...selected }, budget, updatedAt: new Date().toISOString() });
     renderProducts();
     renderSelected();
     renderSummary();
@@ -527,6 +536,7 @@
     const nextBudget = Number(answer.replace(/[^0-9]/g, ""));
     if (!Number.isFinite(nextBudget) || nextBudget < 1) { showToast("Geçerli bir bütçe gir."); return; }
     budget = nextBudget;
+    window.PCStorage.saveDraft({ parts: { ...selected }, budget, updatedAt: new Date().toISOString() });
     renderSummary();
   });
   $("#menu-toggle").addEventListener("click", (event) => {
