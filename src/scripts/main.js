@@ -18,7 +18,6 @@
     if (Number.isFinite(savedDraft.budget) && savedDraft.budget > 0) budget = Math.round(savedDraft.budget);
   }
   const productImageRequests = new Map();
-  const categoryImageRequests = new Map();
   let commonsRequestsInFlight = 0;
   const commonsRequestWaiters = [];
   const imageObserver = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries) => {
@@ -30,16 +29,6 @@
   }, { rootMargin: "420px 0px" }) : null;
   const $ = (selector) => document.querySelector(selector);
   const commonsApi = "https://commons.wikimedia.org/w/api.php";
-  const commonsCategoryQueries = {
-    cpu: "computer processor CPU chip",
-    motherboard: "ATX computer motherboard",
-    memory: "DDR computer memory RAM module",
-    gpu: "computer graphics card GPU",
-    storage: "M.2 NVMe SSD computer storage drive",
-    powerSupply: "ATX PC power supply unit",
-    case: "desktop computer PC tower case",
-    cooler: "desktop CPU air cooler liquid cooler"
-  };
   function plainText(value) {
     const node = document.createElement("textarea");
     node.innerHTML = String(value || "").replace(/<[^>]*>/g, " ");
@@ -74,34 +63,46 @@
   }
   function productPhoto(product) {
     if (!productImageRequests.has(product.id)) {
-      const request = commonsPhoto('"' + product.brand + ' ' + product.name + '"').then((photos) => {
+      const request = (async () => {
+        const queries = [
+          '"' + product.brand + ' ' + product.name + '"',
+          product.brand + ' "' + product.name + '"',
+          '"' + product.name + '"'
+        ];
         const nameTokens = (product.brand + " " + product.name).toLocaleLowerCase("en").match(/[a-z0-9]+/g) || [];
         const meaningful = nameTokens.filter((token) => token.length > 2 && !["the", "with", "for", "and", "rgb", "wifi"].includes(token));
-        const ranked = photos.map((photo) => {
-          const title = photo.title.toLocaleLowerCase("en");
-          const matched = meaningful.filter((token) => title.includes(token));
-          const hasModelNumber = meaningful.some((token) => /\d/.test(token) && title.includes(token));
-          return { photo, score: matched.length, exact: matched.length >= 2 && hasModelNumber };
-        }).sort((a, b) => Number(b.exact) - Number(a.exact) || b.score - a.score);
-        return ranked[0] ? { ...ranked[0].photo, exact: ranked[0].exact } : null;
-      });
+        const modelTokens = (product.name.toLocaleLowerCase("en").match(/[a-z0-9]*\d[a-z0-9]*/g) || [])
+          .filter((token) => token.length >= 2);
+        const candidates = new Map();
+        for (const query of queries) {
+          const photos = await commonsPhoto(query).catch(() => []);
+          photos.forEach((photo) => candidates.set(photo.pageTitle, photo));
+          const exact = Array.from(candidates.values()).map((photo) => {
+            const title = photo.title.toLocaleLowerCase("en").replace(/[^a-z0-9]+/g, " ").trim();
+            const matched = meaningful.filter((token) => (" " + title + " ").includes(" " + token + " "));
+            const hasModel = modelTokens.some((token) => (" " + title + " ").includes(" " + token + " "));
+            return { photo, score: matched.length, exact: matched.length >= 2 && (modelTokens.length === 0 || hasModel) };
+          }).filter((item) => item.exact).sort((a, b) => b.score - a.score);
+          if (exact.length) return { ...exact[0].photo, exact: true };
+        }
+        return null;
+      })();
       productImageRequests.set(product.id, request);
     }
     return productImageRequests.get(product.id);
-  }
-  function categoryPhoto(category) {
-    if (!categoryImageRequests.has(category)) categoryImageRequests.set(category, commonsPhoto(commonsCategoryQueries[category] || "computer component hardware").then((photos) => photos[0] || null));
-    return categoryImageRequests.get(category);
   }
   async function loadProductPhoto(image, product) {
     if (!product || !image.isConnected) return;
     try {
       const result = await productPhoto(product);
-      const photo = result || await categoryPhoto(product.category);
-      if (!photo || !image.isConnected) return;
+      const photo = result;
+      if (!image.isConnected) return;
+      if (!photo) {
+        image.closest(".product-art")?.classList.add("product-art--photo-missing");
+        return;
+      }
       let shownPhoto = photo;
-      let isExact = Boolean(result?.exact);
-      image.alt = result?.exact ? product.brand + " " + product.name + " gerçek ürün fotoğrafı" : product.categoryLabel + " için temsilî gerçek parça fotoğrafı";
+      image.alt = product.brand + " " + product.name + " ürün fotoğrafı";
       image.onload = () => {
         if (!image.isConnected) return;
         const art = image.closest(".product-art");
@@ -113,7 +114,7 @@
         source.href = shownPhoto.pageUrl;
         source.target = "_blank";
         source.rel = "noreferrer";
-        source.textContent = (isExact ? "Ürün" : "Temsilî") + " · " + shownPhoto.author;
+        source.textContent = "Ürün fotoğrafı · " + shownPhoto.author;
         source.title = "Fotoğraf kaynağını ve lisansını aç";
         const license = document.createElement("a");
         license.href = shownPhoto.licenseUrl;
@@ -127,22 +128,14 @@
         art.append(credit);
       };
       image.onerror = async () => {
-        if (result && image.isConnected) {
-          const fallback = await categoryPhoto(product.category).catch(() => null);
-          if (fallback && image.isConnected && fallback.imageUrl !== image.src) {
-            shownPhoto = fallback;
-            isExact = false;
-            image.src = fallback.imageUrl;
-            image.alt = product.categoryLabel + " için temsilî gerçek parça fotoğrafı";
-            return;
-          }
-        }
-        image.closest(".product-art")?.classList.remove("product-art--photo");
+        const art = image.closest(".product-art");
+        art?.classList.remove("product-art--photo");
+        art?.classList.add("product-art--photo-missing");
       };
       image.src = photo.imageUrl;
       if (image.complete && image.naturalWidth) image.onload();
     } catch {
-      // Keep the category icon visible when Commons is unavailable.
+      // Keep the component icon visible when an exact model photo is unavailable.
     }
   }
   function observeProductPhoto(image, product) {
@@ -200,6 +193,10 @@
     photo.decoding = "async";
     photo.alt = product.brand + " " + product.name + " görseli yükleniyor";
     art.append(photo);
+    const photoStatus = document.createElement("span");
+    photoStatus.className = "product-art__photo-status";
+    photoStatus.textContent = "Bu modelin fotoğrafı bulunamadı";
+    art.append(photoStatus);
     observeProductPhoto(photo, product);
     const body = document.createElement("div");
     body.className = "product-card__body";
