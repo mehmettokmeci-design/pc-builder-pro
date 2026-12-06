@@ -119,7 +119,7 @@ addParts("motherboard", "ANAKART", "▧", [
   { id: "mb-x870ehero", brand: "ASUS", name: "ROG Crosshair X870E Hero", watts: 65, socket: "AM5", memoryType: "DDR5", formFactor: "ATX", specs: ["AM5", "X870E"], badge: "ÜST SEVİYE" },
   { id: "mb-b760", brand: "ASUS", name: "TUF Gaming B760-Plus WiFi", watts: 55, socket: "LGA1700", memoryType: "DDR5", formFactor: "ATX", specs: ["LGA1700", "DDR5 · ATX"] },
   { id: "mb-z790", brand: "MSI", name: "MAG Z790 Tomahawk WiFi", watts: 60, socket: "LGA1700", memoryType: "DDR5", formFactor: "ATX", specs: ["LGA1700", "DDR5 · ATX"] },
-  { id: "mb-b860", brand: "GIGABYTE", name: "B860 AORUS Elite WiFi7", watts: 55, socket: "LGA1851", memoryType: "DDR5", formFactor: "ATX", specs: ["LGA1851", "DDR5 · ATX"], badge: "YENİ NESİL" },
+  { id: "mb-b860", brand: "GIGABYTE", name: "B860 AORUS Elite WiFi7 ICE", watts: 55, socket: "LGA1851", memoryType: "DDR5", formFactor: "ATX", specs: ["LGA1851", "DDR5 · ATX"], badge: "YENİ NESİL" },
   { id: "mb-z890", brand: "ASUS", name: "TUF Gaming Z890-Plus WiFi", watts: 60, socket: "LGA1851", memoryType: "DDR5", formFactor: "ATX", specs: ["LGA1851", "DDR5 · ATX"] },
   { id: "mb-z890tomahawk", brand: "MSI", name: "MAG Z890 Tomahawk WiFi", watts: 60, socket: "LGA1851", memoryType: "DDR5", formFactor: "ATX", specs: ["LGA1851", "DDR5 · ATX"], badge: "POPÜLER" }
 ]);
