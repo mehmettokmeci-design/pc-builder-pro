@@ -258,8 +258,8 @@ h1, h2, h3, p { margin-top: 0; }
 .product-art::after { content: ""; position: absolute; width: 95px; height: 95px; border: 1px solid #ffffff08; border-radius: 50%; }
 .product-art__glyph { position: relative; z-index: 1; color: var(--lime); font: 31px var(--mono); text-shadow: 0 0 23px #c7f36b50; }
 .product-art__label { position: absolute; bottom: 9px; right: 10px; z-index: 1; color: #65716f; font: 7px var(--mono); letter-spacing: .15em; }
-.product-art__image { position: absolute; inset: 0; z-index: 1; display: none; width: 100%; height: 100%; padding: 9px 10px 16px; object-fit: contain; }
-.product-art--photo .product-art__image { display: block; }
+.product-art__image { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; padding: 9px 10px 16px; object-fit: contain; opacity: 0; }
+.product-art--photo .product-art__image { opacity: 1; }
 .product-art--photo .product-art__glyph, .product-art--photo .product-art__label { display: none; }
 .product-art__photo-status { position: absolute; z-index: 2; bottom: 7px; left: 0; right: 0; display: none; color: #8c969a; font: 7px var(--mono); text-align: center; }
 .product-art--photo-missing .product-art__photo-status { display: block; }
