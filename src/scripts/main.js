@@ -62,36 +62,34 @@
       commonsRequestWaiters.shift()?.();
     }
   }
+  async function commonsProductPhoto(product) {
+    const queries = [
+      '"' + product.brand + ' ' + product.name + '"',
+      product.brand + ' "' + product.name + '"',
+      '"' + product.name + '"'
+    ];
+    const nameTokens = (product.brand + " " + product.name).toLocaleLowerCase("en").match(/[a-z0-9]+/g) || [];
+    const meaningful = nameTokens.filter((token) => token.length > 2 && !["the", "with", "for", "and", "rgb", "wifi"].includes(token));
+    const modelTokens = (product.name.toLocaleLowerCase("en").match(/[a-z0-9]*\d[a-z0-9]*/g) || [])
+      .filter((token) => token.length >= 2);
+    const candidates = new Map();
+    for (const query of queries) {
+      const photos = await commonsPhoto(query).catch(() => []);
+      photos.forEach((photo) => candidates.set(photo.pageTitle, photo));
+      const exact = Array.from(candidates.values()).map((photo) => {
+        const title = photo.title.toLocaleLowerCase("en").replace(/[^a-z0-9]+/g, " ").trim();
+        const matched = meaningful.filter((token) => (" " + title + " ").includes(" " + token + " "));
+        const hasModel = modelTokens.some((token) => (" " + title + " ").includes(" " + token + " "));
+        return { photo, score: matched.length, exact: matched.length >= 2 && (modelTokens.length === 0 || hasModel) };
+      }).filter((item) => item.exact).sort((a, b) => b.score - a.score);
+      if (exact.length) return { ...exact[0].photo, exact: true };
+    }
+    return null;
+  }
   function productPhoto(product) {
     const mappedPhoto = window.PC_PRODUCT_IMAGES?.[product.id];
     if (mappedPhoto) return Promise.resolve({ ...mappedPhoto, author: "", license: "", licenseUrl: "", exact: true });
-    if (!productImageRequests.has(product.id)) {
-      const request = (async () => {
-        const queries = [
-          '"' + product.brand + ' ' + product.name + '"',
-          product.brand + ' "' + product.name + '"',
-          '"' + product.name + '"'
-        ];
-        const nameTokens = (product.brand + " " + product.name).toLocaleLowerCase("en").match(/[a-z0-9]+/g) || [];
-        const meaningful = nameTokens.filter((token) => token.length > 2 && !["the", "with", "for", "and", "rgb", "wifi"].includes(token));
-        const modelTokens = (product.name.toLocaleLowerCase("en").match(/[a-z0-9]*\d[a-z0-9]*/g) || [])
-          .filter((token) => token.length >= 2);
-        const candidates = new Map();
-        for (const query of queries) {
-          const photos = await commonsPhoto(query).catch(() => []);
-          photos.forEach((photo) => candidates.set(photo.pageTitle, photo));
-          const exact = Array.from(candidates.values()).map((photo) => {
-            const title = photo.title.toLocaleLowerCase("en").replace(/[^a-z0-9]+/g, " ").trim();
-            const matched = meaningful.filter((token) => (" " + title + " ").includes(" " + token + " "));
-            const hasModel = modelTokens.some((token) => (" " + title + " ").includes(" " + token + " "));
-            return { photo, score: matched.length, exact: matched.length >= 2 && (modelTokens.length === 0 || hasModel) };
-          }).filter((item) => item.exact).sort((a, b) => b.score - a.score);
-          if (exact.length) return { ...exact[0].photo, exact: true };
-        }
-        return null;
-      })();
-      productImageRequests.set(product.id, request);
-    }
+    if (!productImageRequests.has(product.id)) productImageRequests.set(product.id, commonsProductPhoto(product));
     return productImageRequests.get(product.id);
   }
   async function loadProductPhoto(image, product) {
@@ -135,6 +133,17 @@
       };
       image.onerror = async () => {
         const art = image.closest(".product-art");
+        if (shownPhoto.exact && !image.dataset.commonsFallbackAttempted) {
+          image.dataset.commonsFallbackAttempted = "true";
+          const fallback = await commonsProductPhoto(product);
+          if (fallback && image.isConnected) {
+            shownPhoto = fallback;
+            image.alt = product.brand + " " + product.name + " Wikimedia Commons fotoğrafı";
+            image.src = fallback.imageUrl;
+            if (image.complete && image.naturalWidth) image.onload();
+            return;
+          }
+        }
         art?.classList.remove("product-art--photo");
         art?.classList.add("product-art--photo-missing");
       };
