@@ -196,6 +196,7 @@
     const photo = document.createElement("img");
     photo.className = "product-art__image";
     photo.loading = "lazy";
+    photo.referrerPolicy = "no-referrer";
     photo.decoding = "async";
     photo.alt = product.brand + " " + product.name + " görseli yükleniyor";
     photo.__pcProduct = product;
