@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "note": "Şema iskeletidir; prototipin çalışan örnek kataloğu src/scripts/catalog.js dosyasındadır.",
+  "categories": [
+    "cpu",
+    "motherboard",
+    "memory",
+    "gpu",
+    "storage",
+    "powerSupply",
+    "case",
+    "cooler"
+  ],
+  "components": []
+}

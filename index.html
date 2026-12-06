@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0d12" />
+    <meta name="description" content="PC Builder Pro ile kendi bilgisayar sistemini tasarla." />
+    <title>PC Builder Pro — Build Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="src/styles/main.css" />
+    <script src="src/scripts/catalog.js" defer></script>
+    <script src="src/scripts/builder.js" defer></script>
+    <script src="src/scripts/compatibility.js" defer></script>
+    <script src="src/scripts/storage.js" defer></script>
+    <script src="src/scripts/ui.js" defer></script>
+    <script src="src/scripts/three-scene.js" defer></script>
+    <script src="src/scripts/laptop.js" defer></script>
+    <script src="src/scripts/main.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="PC Builder Pro ana sayfa">
+          <span class="brand__icon"><span></span><span></span><span></span><span></span></span>
+          <span class="brand__name">PC BUILDER <b>PRO</b></span>
+        </a>
+        <nav class="topnav" aria-label="Ana menü">
+          <a class="topnav__link topnav__link--active" href="#builder">Build Lab</a>
+          <a class="topnav__link" href="#catalog">Parça Kataloğu</a>
+          <a class="topnav__link" href="#saved-builds">Kayıtlarım <span class="nav-count" id="saved-count">0</span></a>
+        </nav>
+        <div class="topbar__right">
+          <span class="online-indicator"><i></i> SİSTEM HAZIR</span>
+          <button class="avatar" aria-label="Profil">M</button>
+        </div>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Menüyü aç" aria-expanded="false"><span></span><span></span></button>
+      </header>
+
+      <main id="top" class="page-content">
+        <section class="page-intro" id="builder">
+          <div>
+            <div class="breadcrumb"><span>ÇALIŞMA ALANI</span><span class="breadcrumb__slash">/</span><span>YENİ SİSTEM</span></div>
+            <h1>Sistemini <span>tasarla.</span></h1>
+            <p>Parçalarını seç, uyumluluğu kontrol et ve hayalindeki sistemi oluştur.</p>
+          </div>
+          <div class="intro-actions desktop-only">
+            <button class="button button--quiet" id="clear-build" type="button">Sıfırla</button>
+            <button class="button button--primary" id="save-build" type="button"><span class="button__plus">＋</span> Sistemi kaydet</button>
+          </div>
+        </section>
+
+        <div class="mode-switch" role="group" aria-label="Cihaz türü">
+          <button class="mode-switch__button mode-switch__button--active" id="mode-desktop" type="button" aria-pressed="true">Masaüstü PC</button>
+          <button class="mode-switch__button" id="mode-laptop" type="button" aria-pressed="false">Laptop</button>
+        </div>
+
+        <section class="laptop-mode" id="laptop-mode" hidden aria-labelledby="laptop-title">
+          <div class="laptop-heading"><div><div class="eyebrow">LAPTOP YAPILANDIRICI</div><h2 id="laptop-title">Markanı ve parçalarını seç.</h2><p>Fiyatlar ABD çevrimiçi pazarına göre tahmini USD referanslarıdır; belirli mağaza teklifi değildir.</p></div></div>
+          <div class="laptop-panel panel">
+            <h3>Marka</h3>
+            <div class="laptop-brands" id="laptop-brands" role="group" aria-label="Laptop markası"></div>
+            <div class="laptop-config-head"><h3>Yapılandırma</h3><label>Seri sınıfı<select id="laptop-series"></select></label></div>
+            <div class="laptop-options" id="laptop-options"></div>
+            <div class="laptop-total"><div><span>TAHMİNİ TOPLAM · USD</span><strong>$ <b id="laptop-price">0</b></strong></div><button class="button button--primary" id="laptop-save" type="button">Laptop taslağını kaydet</button></div>
+          </div>
+          <section class="laptop-saved-section" aria-labelledby="laptop-saved-title"><h3 id="laptop-saved-title">Kayıtlı laptop taslakları</h3><div id="laptop-saved" class="laptop-saved"></div></section>
+        </section>
+
+        <section class="workspace desktop-only" aria-label="Sistem oluşturucu">
+          <div class="build-card panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow"><span class="eyebrow__dot"></span> AKTİF TASLAK</div>
+                <h2>Yeni Sistem <span class="build-id">#001</span></h2>
+              </div>
+              <div class="compat-pill" id="compatibility-status"><span class="compat-pill__dot"></span><span id="compatibility-label">Parçalarını bekliyor</span></div>
+            </div>
+
+            <div class="build-content">
+              <div class="selected-parts" id="selected-parts" aria-live="polite"></div>
+
+              <aside class="tower-preview" aria-label="Kasa önizlemesi">
+                <div class="preview-topline"><span>CANLI ÖNİZLEME</span><button class="preview-expand" id="preview-open" type="button">Büyüt <span>↗</span></button></div>
+                <div class="pc-stage">
+                  <div class="stage-glow"></div>
+                  <div class="case-artwork" id="case-artwork"></div>
+                  <div class="stage-caption"><span class="stage-caption__line"></span><span>YOUR BUILD, YOUR RULES</span><span class="stage-caption__line"></span></div>
+                </div>
+                <div class="preview-build-name"><strong id="preview-case-name">Kasa seçilmedi</strong><span id="preview-caption">Parça seçtikçe görünüm güncellenir</span></div>
+                <div class="preview-footer"><span><i class="legend-dot legend-dot--green"></i> Hazır</span><span><i class="legend-dot legend-dot--gray"></i> Seçilmedi</span></div>
+              </aside>
+            </div>
+
+            <div class="build-footer">
+            <div class="build-progress"><div class="build-progress__labels"><span>TOPLAMA İLERLEMESİ</span><b id="progress-label">0 / 8 PARÇA</b></div><div class="progress-track"><span id="progress-bar"></span></div></div>
+              <div class="build-quickstats"><div><span>TAHMİNİ GÜÇ</span><b id="power-total">— <small>W</small></b></div><div><span>UYUMLULUK</span><b id="compat-summary">—</b></div></div>
+            </div>
+          </div>
+
+          <aside class="summary-card panel" aria-labelledby="summary-title">
+            <div class="summary-card__top"><div class="eyebrow">SİSTEM ÖZETİ</div><span class="summary-icon">↗</span></div>
+            <h2 id="summary-title">Bütçen</h2>
+            <p class="summary-card__sub">Seçtiğin parçaların toplamı</p>
+            <div class="price-display"><span class="price-display__currency">$</span><strong id="total-price">0</strong><span class="price-display__decimal">USD</span></div>
+            <div class="budget-row"><span>Hedef bütçe</span><button id="budget-button" type="button">$1,800 <span>✎</span></button></div>
+            <div class="budget-track"><span id="budget-bar"></span></div>
+            <div class="budget-caption"><span id="budget-used">Bütçenin %0'ı kullanıldı</span><span id="budget-left">$1,800 kaldı</span></div>
+            <div class="summary-divider"></div>
+            <div class="summary-detail"><span><i class="detail-icon detail-icon--parts">▦</i> Seçilen parça</span><b id="parts-count">0 / 8</b></div>
+            <div class="summary-detail"><span><i class="detail-icon detail-icon--power">ϟ</i> Tahmini tüketim</span><b id="summary-power">— W</b></div>
+            <div class="summary-detail"><span><i class="detail-icon detail-icon--check">✓</i> Uyumluluk</span><b class="summary-compat" id="summary-compat">Kontrol bekliyor</b></div>
+              <section class="compat-advice" id="compat-advice" aria-live="polite" hidden>
+                <div class="compat-advice__heading"><span>⚠</span><div><strong>Uyumluluk önerisi</strong><small>Uygun parçayı tek tıkla değiştirebilirsin.</small></div></div>
+                <div class="compat-advice__list" id="compat-advice-list"></div>
+              </section>
+            <button class="button button--wide button--primary" id="save-build-secondary" type="button">Sistemi kaydet <span>→</span></button>
+            <p class="summary-note">ABD çevrimiçi pazarından tahmini USD referansı · 06.12.2026. Teklif ve stok değişebilir. <a href="docs/CATALOG_SOURCES.md" target="_blank" rel="noopener">Fiyat kaynakları</a></p>
+          </aside>
+        </section>
+
+        <section class="catalog-section desktop-only" id="catalog" aria-labelledby="catalog-title">
+          <div class="catalog-heading">
+            <div><div class="eyebrow"><span class="eyebrow__dash"></span> PARÇALARINI SEÇ</div><h2 id="catalog-title">Parça kataloğu<span class="catalog-count" id="catalog-count">07</span></h2></div>
+            <label class="search-box"><span aria-hidden="true">⌕</span><input id="catalog-search" type="search" placeholder="Parça ara..." aria-label="Parça ara" /><kbd>/</kbd></label>
+          </div>
+          <div class="catalog-controls"><div class="category-tabs" id="category-tabs" role="tablist" aria-label="Parça kategorileri"></div><div class="sort-label"><span class="sort-indicator"></span> ÖNERİLEN PARÇALAR</div></div>
+          <div class="product-grid" id="product-grid"></div>
+          <div class="empty-results" id="empty-results" hidden>Bu aramaya uygun parça bulunamadı.</div>
+        </section>
+
+        <section class="saved-section desktop-only" id="saved-builds" aria-labelledby="saved-title">
+          <div class="saved-heading"><div><div class="eyebrow">KOLEKSİYONUN</div><h2 id="saved-title">Kayıtlı sistemler</h2></div><span class="saved-total" id="saved-total">Henüz kayıt yok</span></div>
+          <div class="saved-list" id="saved-list"><div class="saved-empty"><span>＋</span><p>Hazırladığın sistemi kaydettiğinde burada göreceksin.</p></div></div>
+        </section>
+      </main>
+
+      <footer class="footer"><a class="brand brand--footer" href="#top"><span class="brand__icon"><span></span><span></span><span></span><span></span></span><span class="brand__name">PC BUILDER <b>PRO</b></span></a><span>BUILD YOUR NEXT</span><span>PC BUILDER PRO <b>·</b> 2026</span></footer>
+      <dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-dialog-title">
+        <div class="preview-dialog__header"><div><p class="eyebrow">SİSTEM GÖRÜNÜMÜ</p><h2 id="preview-dialog-title">Kasa önizlemesi</h2></div><button class="preview-dialog__close" id="preview-close" type="button" aria-label="Önizlemeyi kapat">×</button></div>
+        <div class="preview-mode"><div role="group" aria-label="Önizleme biçimi"><button id="preview-mode-2d" type="button" aria-pressed="true">2D maket</button><button id="preview-mode-3d" type="button" aria-pressed="false">3D montaj</button></div><button id="preview-mode-reset" type="button" hidden>Görünümü sıfırla</button></div>
+        <div class="preview-dialog__scene" id="preview-scene-2d"><div class="stage-glow"></div><div class="case-artwork case-artwork--large" id="large-case-artwork"></div></div>
+        <div class="preview-dialog__scene preview-dialog__scene--3d" id="preview-scene-3d" hidden><div class="stage-glow"></div><div id="three-stage"><p>3D görünüm hazırlanıyor…</p></div><span class="three-hint">Döndürmek için sürükle · Yakınlaştırmak için kaydır</span></div>
+        <div class="preview-dialog__footer"><span id="preview-dialog-status">Parça seçtikçe görünüm güncellenir.</span><span>USD REFERANS FİYATLARI</span></div>
+      </dialog>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </body>
+</html>

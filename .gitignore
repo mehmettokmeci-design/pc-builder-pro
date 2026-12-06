@@ -1,0 +1,4 @@
+# Paket yöneticisi veya derleme aracı eklenirse kullanılacak klasörler
+node_modules/
+dist/
+.DS_Store
