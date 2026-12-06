@@ -62,6 +62,8 @@
     }
   }
   function productPhoto(product) {
+    const mappedPhoto = window.PC_PRODUCT_IMAGES?.[product.id];
+    if (mappedPhoto) return Promise.resolve({ ...mappedPhoto, author: "", license: "", licenseUrl: "", exact: true });
     if (!productImageRequests.has(product.id)) {
       const request = (async () => {
         const queries = [
@@ -114,15 +116,18 @@
         source.href = shownPhoto.pageUrl;
         source.target = "_blank";
         source.rel = "noreferrer";
-        source.textContent = "Ürün fotoğrafı · " + shownPhoto.author;
+        source.textContent = shownPhoto.sourceLabel ? "Fotoğraf kaynağı · " + shownPhoto.sourceLabel : "Ürün fotoğrafı · " + shownPhoto.author;
         source.title = "Fotoğraf kaynağını ve lisansını aç";
-        const license = document.createElement("a");
-        license.href = shownPhoto.licenseUrl;
-        license.target = "_blank";
-        license.rel = "noreferrer";
-        license.textContent = shownPhoto.license;
-        license.title = "Fotoğraf lisansını aç";
-        credit.append(source, document.createTextNode(" · "), license);
+        credit.append(source);
+        if (shownPhoto.licenseUrl && shownPhoto.license) {
+          const license = document.createElement("a");
+          license.href = shownPhoto.licenseUrl;
+          license.target = "_blank";
+          license.rel = "noreferrer";
+          license.textContent = shownPhoto.license;
+          license.title = "Fotoğraf lisansını aç";
+          credit.append(document.createTextNode(" · "), license);
+        }
         const oldSource = art.querySelector(".product-art__credit");
         oldSource?.remove();
         art.append(credit);
