@@ -198,12 +198,12 @@
     photo.loading = "lazy";
     photo.decoding = "async";
     photo.alt = product.brand + " " + product.name + " görseli yükleniyor";
+    photo.__pcProduct = product;
     art.append(photo);
     const photoStatus = document.createElement("span");
     photoStatus.className = "product-art__photo-status";
     photoStatus.textContent = "Bu modelin fotoğrafı bulunamadı";
     art.append(photoStatus);
-    observeProductPhoto(photo, product);
     const body = document.createElement("div");
     body.className = "product-card__body";
     const top = document.createElement("div");
@@ -253,6 +253,9 @@
       return matchesCategory && text.includes(searchTerm.toLocaleLowerCase("tr-TR"));
     });
     grid.replaceChildren(...filtered.map(productCard));
+    grid.querySelectorAll(".product-art__image").forEach((image) => {
+      observeProductPhoto(image, image.__pcProduct);
+    });
     $("#empty-results").hidden = filtered.length > 0;
     $("#catalog-count").textContent = String(filtered.length).padStart(2, "0");
   }
