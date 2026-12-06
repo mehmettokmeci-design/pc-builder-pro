@@ -24,7 +24,8 @@
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       imageObserver.unobserve(entry.target);
-      loadProductPhoto(entry.target, entry.target.__pcProduct);
+      const image = entry.target.querySelector(".product-art__image");
+      if (image) loadProductPhoto(image, image.__pcProduct);
     });
   }, { rootMargin: "420px 0px" }) : null;
   const $ = (selector) => document.querySelector(selector);
@@ -145,7 +146,7 @@
   }
   function observeProductPhoto(image, product) {
     image.__pcProduct = product;
-    if (imageObserver) imageObserver.observe(image);
+    if (imageObserver) imageObserver.observe(image.closest(".product-art"));
     else loadProductPhoto(image, product);
   }
   const productById = (id) => catalog.products.find((item) => item.id === id);
