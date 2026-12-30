@@ -6,6 +6,8 @@
   const money = { format: (value) => window.PCUI.money(value) };
   let activeCategory = "all";
   let searchTerm = "";
+  const pageSize = 48;
+  let visibleCount = pageSize;
   let budget = 1800;
   let threeScene = null;
   let selected = window.PCBuilder.createBuild().parts;
@@ -191,7 +193,12 @@
       button.setAttribute("role", "tab");
       button.setAttribute("aria-selected", String(activeCategory === category.id));
       button.innerHTML = category.label + "<span>" + String(count).padStart(2, "0") + "</span>";
-      button.addEventListener("click", () => { activeCategory = category.id; renderTabs(); renderProducts(); });
+      button.addEventListener("click", () => {
+        activeCategory = category.id;
+        visibleCount = pageSize;
+        renderTabs();
+        renderProducts();
+      });
       tabs.append(button);
     });
   }
@@ -257,16 +264,14 @@
   }
   function renderProducts() {
     const grid = $("#product-grid");
-    const filtered = catalog.products.filter((product) => {
-      const matchesCategory = activeCategory === "all" || product.category === activeCategory;
-      const text = (product.brand + " " + product.name + " " + product.categoryLabel + " " + product.specs.join(" ")).toLocaleLowerCase("tr-TR");
-      return matchesCategory && text.includes(searchTerm.toLocaleLowerCase("tr-TR"));
-    });
-    grid.replaceChildren(...filtered.map(productCard));
+    const filtered = window.PCCatalogView.filter(catalog.products, activeCategory, searchTerm);
+    grid.replaceChildren(...filtered.slice(0, visibleCount).map(productCard));
     grid.querySelectorAll(".product-art__image").forEach((image) => {
       observeProductPhoto(image, image.__pcProduct);
     });
     $("#empty-results").hidden = filtered.length > 0;
+    $("#catalog-more").hidden = filtered.length <= visibleCount;
+    $("#catalog-load-more").textContent = "Daha fazla göster (" + Math.min(visibleCount, filtered.length) + " / " + filtered.length + ")";
     $("#catalog-count").textContent = String(filtered.length).padStart(2, "0");
   }
   function renderSelected() {
@@ -470,7 +475,9 @@
       load.textContent = "Sistemi yükle";
       load.addEventListener("click", () => {
         const stored = window.PCStorage.loadBuild(entry.id) || entry;
-        selected = window.PCBuilder.createBuild(Object.fromEntries(Object.entries(stored.parts || {}).map(([category, id]) => [category, oldIds[id] || id]))).parts;
+        const validParts = Object.entries(stored.parts || {}).map(([category, id]) => [category, oldIds[id] || id])
+          .filter(([category, id]) => productById(id)?.category === category);
+        selected = window.PCBuilder.createBuild(Object.fromEntries(validParts)).parts;
         renderAll();
         $("#builder").scrollIntoView({ behavior: "smooth" });
         showToast(entry.name + " yüklendi.");
@@ -479,7 +486,7 @@
       remove.type = "button";
       remove.textContent = "Sil";
       remove.addEventListener("click", () => {
-        window.PCStorage.deleteBuild(entry.id);
+        if (!window.PCStorage.deleteBuild(entry.id)) { showToast("Kayıt silinemedi."); return; }
         renderSaved();
         showToast("Kayıt silindi.");
       });
@@ -501,8 +508,10 @@
     const items = buildSummary.products;
     if (!items.length) { showToast("Önce katalogdan birkaç parça seç."); return; }
     const total = buildSummary.total;
+    const nextNumber = Math.max(0, ...window.PCStorage.listBuilds().map(entry =>
+      Number(String(entry.name || "").match(/^Sistem (\d+)$/)?.[1]) || 0)) + 1;
     const saved = window.PCStorage.saveBuild({
-      name: "Sistem " + String(window.PCStorage.listBuilds().length + 1).padStart(2, "0"),
+      name: "Sistem " + String(nextNumber).padStart(2, "0"),
       currency: "USD",
       parts: { ...selected },
       total,
@@ -515,6 +524,11 @@
   }
   $("#catalog-search").addEventListener("input", (event) => {
     searchTerm = event.target.value.trim();
+    visibleCount = pageSize;
+    renderProducts();
+  });
+  $("#catalog-load-more").addEventListener("click", () => {
+    visibleCount += pageSize;
     renderProducts();
   });
   $("#save-build").addEventListener("click", saveBuild);

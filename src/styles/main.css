@@ -422,3 +422,5 @@ body { font-size: 15px; }
 .footer { font-size: 9px; }
 .compat-advice__heading strong { font-size: 11px; }
 .compat-advice__heading small, .compat-advice__message, .compat-advice__suggestion { font-size: 10px; }
+.catalog-more { display: flex; justify-content: center; margin-top: 20px; }
+.catalog-more[hidden] { display: none; }

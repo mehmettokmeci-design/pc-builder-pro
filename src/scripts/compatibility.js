@@ -132,7 +132,8 @@
         ...alternatives("gpu", (item) => positive(item.length) && item.length <= by.case.maxGpuLength)
       ].slice(0, 3));
     }
-    if (by.gpu && by.powerSupply) {
+    if (by.gpu && by.powerSupply && numeric(by.powerSupply.pcie8PinConnectors) &&
+        (by.gpu.requires12V2x6 || positive(by.gpu.requiredPcie8PinConnectors))) {
       const pciePins = Number(by.powerSupply.pcie8PinConnectors) || 0;
       const hasPowerPlug = by.gpu.requires12V2x6
         ? by.powerSupply.supports12V2x6 || pciePins >= 2
