@@ -58,6 +58,18 @@ Yeni kayıtların EUR fiyatları sabit 1,10 USD/EUR ile çevrilmiştir. Fiyatlar
 
 Kataloğu yeniden oluşturmak için `node scripts/import-catalog.cjs` çalıştırılır. Görsel bağlantıları `node scripts/check-image-links.cjs` ile kontrol edilebilir.
 
+## Claude ile geliştirme desteği
+
+Yerel geliştirme aracı, seçtiğin kaynak dosyalarını Claude Messages API'ye gönderip öneri alır. Site bu aracı çalıştırmaz. Yanıtlar terminalde görünür ve dosyalar otomatik değiştirilmez. API kullanımı ücret doğurabilir.
+
+Node.js 18 veya üzeri gerekir. Anthropic API anahtarını yerel ortamda `ANTHROPIC_API_KEY` değişkenine tanımla. İstersen `ANTHROPIC_MODEL` ile modeli seçebilirsin. Varsayılan model `claude-sonnet-4-6`.
+
+```powershell
+node scripts/claude-collab.cjs "Katalog aramasını iyileştirmek için öneri üret" src/scripts/main.js
+```
+
+Yalnızca komutta belirttiğin dosyalar gönderilir. Claude önerilerini inceleyip projeye uygulayabilirsin. API bağlantısı bu ortamda anahtar bulunmadığı için canlı olarak doğrulanmamıştır. [Claude Messages API](https://platform.claude.com/docs/en/api/messages/create)
+
 ## Geliştirme aşamaları
 
 1. Oyun görevleri ve puanlama tasarımını belirle
