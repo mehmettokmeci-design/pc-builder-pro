@@ -44,11 +44,19 @@ Masaüstü sistem kurma ve laptop yapılandırma; parça uyumluluk denetimi, alt
 
 ## Şu anki sınırlar
 
-- Katalogda 78 örnek ürün vardır. USD fiyatları ABD çevrimiçi pazarını referans alan, 6 Aralık 2026 tarihli tahminlerdir; mağaza stok/fiyat API'si değildir. Fiyatlar zamanla eskir ve vergi/kargoyu içermez. Kaynaklar: `docs/CATALOG_SOURCES.md`.
+- Fiyatlar tahminidir ve mağaza stok API'sine bağlı değildir. Vergi ve kargo dahil değildir. Kaynaklar için `docs/CATALOG_SOURCES.md` ve aşağıdaki katalog açıklamasına bakın.
 - Ürün varyantlarının fiziksel boyutu ve güç çekişi mağaza SKU'suna göre farklı olabilir. Uyum denetimi seçilen katalog modelinin kayıtlı ölçülerine göre tahmini sonuç verir; satın almadan önce üretici ürün sayfası/kılavuzu kontrol edilmelidir.
 - 3D parçalar, ürünün birebir CAD modeli değil, katalog seçimleri değiştikçe güncellenen temsili montaj geometrileridir.
 - Laptop modundaki MSI, Lenovo, HP ve Dell satırları belirli satılabilir konfigürasyonlar değil; fiyatları da tahmini sınıf değerleridir.
 - Yayın sunucusu veya mağaza fiyat API'si bu depoya dahil değildir. İnternet ortamında yayınlamak için statik site barındırması ve fiyat kaynağı güncelleme süreci ayrıca kurulmalıdır.
+
+## Genişletilmiş katalog
+
+Katalogda sekiz kategoride 50'şer ürün bulunur. Yeni ürünlerin adları ve görsel bağlantıları [PCPartPicker Parts Dataset](https://huggingface.co/datasets/ThigasFS/pcpartpicker-parts-dataset) veri setinden alınmıştır. Veri seti MIT olarak yayımlanır. Ürün fotoğrafları kaynak sunuculardan yüklenir ve kendi kullanım koşullarına tabidir. Ürün kartlarında kaynak bağlantısı bulunur.
+
+Yeni kayıtların EUR fiyatları sabit 1,10 USD/EUR ile çevrilmiştir. Fiyatlar canlı teklif değildir. Eksik kasa ölçüleri, soğutucu montaj bilgileri ve güç bağlantıları üreticiden doğrulanmalıdır. Güç değerlerinin bir bölümü model ailesi tahminidir.
+
+Kataloğu yeniden oluşturmak için `node scripts/import-catalog.cjs` çalıştırılır. Görsel bağlantıları `node scripts/check-image-links.cjs` ile kontrol edilebilir.
 
 ## Geliştirme aşamaları
 

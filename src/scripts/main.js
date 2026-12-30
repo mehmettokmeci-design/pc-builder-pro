@@ -87,7 +87,7 @@
     return null;
   }
   function productPhoto(product) {
-    const mappedPhoto = window.PC_PRODUCT_IMAGES?.[product.id];
+    const mappedPhoto = window.PC_PRODUCT_IMAGES_EXTRA?.[product.id] || window.PC_PRODUCT_IMAGES?.[product.id];
     if (mappedPhoto) return Promise.resolve({ ...mappedPhoto, author: "", license: "", licenseUrl: "", exact: true });
     if (!productImageRequests.has(product.id)) productImageRequests.set(product.id, commonsProductPhoto(product));
     return productImageRequests.get(product.id);
@@ -351,7 +351,7 @@
     const caseName = selectedCase ? selectedCase.name : "Kasa seçilmedi";
     $("#preview-case-name").textContent = caseName;
     let caption = items.length + " / 8 parça görünümde";
-    if (state.complete && state.issues.length === 0) caption = "Sistem tamamlandı · Uyumlu";
+    if (state.complete && state.issues.length === 0) caption = state.needsVerification ? "Sistem tamamlandı · Ölçüleri doğrula" : "Sistem tamamlandı · Uyumlu";
     else if (state.issues.length) caption = "Uyumluluk uyarısını kontrol et";
     $("#preview-caption").textContent = caption;
     $("#preview-dialog-title").textContent = selectedCase ? selectedCase.name : "Örnek kasa görünümü";
@@ -415,10 +415,11 @@
     let statusText = "Parçalarını bekliyor";
     let summaryText = "Kontrol bekliyor";
     if (state.issues.length) { statusText = "Eşleşmeyen parçalar"; summaryText = "Öneri var"; }
+    else if (state.complete && state.needsVerification) { statusText = "Ek doğrulama gerekli"; summaryText = "Doğrula"; }
     else if (state.complete) { statusText = "Sistem uyumlu"; summaryText = "Uyumlu"; }
     else if (items.length) { statusText = "Parça seçimi sürüyor"; summaryText = "Kısmi kontrol"; }
     $("#compatibility-label").textContent = statusText;
-    $("#compat-summary").textContent = state.issues.length ? "SORUN VAR" : state.complete ? "UYUMLU" : "BEKLENİYOR";
+    $("#compat-summary").textContent = state.issues.length ? "SORUN VAR" : state.complete ? (state.needsVerification ? "DOĞRULA" : "UYUMLU") : "BEKLENİYOR";
     $("#summary-compat").textContent = summaryText;
     $("#summary-compat").classList.toggle("summary-compat--warning", state.issues.length > 0);
     renderAdvice(state.issues);

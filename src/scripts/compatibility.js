@@ -3,6 +3,8 @@
   const positive = (value) => Number.isFinite(Number(value)) && Number(value) > 0;
   const numeric = (value) => valueExists(value) && Number.isFinite(Number(value));
   const list = (item, plural, single) => Array.isArray(item?.[plural]) ? item[plural] : valueExists(item?.[single]) ? [item[single]] : [];
+  const cpuSupportsMemory = (cpu, type) => !valueExists(type) || !valueExists(cpu?.memoryType) ||
+    cpu.memoryType === type || (cpu.socket === "LGA1700" && ["DDR4", "DDR5"].includes(type));
 
   function checkCompatibility(build, catalog) {
     const selected = build?.parts || {};
@@ -17,7 +19,7 @@
       const { cpu, motherboard: board, memory, gpu, storage, powerSupply: psu, case: tower, cooler } = parts;
       if (checks("cpu", "motherboard") && cpu && board) {
         if (valueExists(cpu.socket) && valueExists(board.socket) && cpu.socket !== board.socket) return false;
-        if (valueExists(cpu.memoryType) && valueExists(board.memoryType) && cpu.memoryType !== board.memoryType) return false;
+        if (!cpuSupportsMemory(cpu, board.memoryType)) return false;
       }
       if (checks("memory", "motherboard") && memory && board) {
         if (valueExists(memory.memoryType) && valueExists(board.memoryType) && memory.memoryType !== board.memoryType) return false;
@@ -54,7 +56,7 @@
         }
       }
       if (checks("powerSupply", "cpu", "gpu", "motherboard", "memory", "storage", "cooler") && psu && positive(psu.capacity) && powerFor(parts) > psu.capacity) return false;
-      if (checks("powerSupply", "gpu") && psu && gpu) {
+      if (checks("powerSupply", "gpu") && psu && gpu && numeric(psu.pcie8PinConnectors)) {
         const pciePins = Number(psu.pcie8PinConnectors) || 0;
         if (gpu.requires12V2x6 && !psu.supports12V2x6 && pciePins < 2) return false;
         if (positive(gpu.requiredPcie8PinConnectors) && pciePins < gpu.requiredPcie8PinConnectors && !(gpu.requires12V2x6 && psu.supports12V2x6)) return false;
@@ -83,13 +85,13 @@
     // İşlemci ↔ anakart soketi ve bellek standardı
     if (by.cpu && by.motherboard && valueExists(by.cpu.socket) && valueExists(by.motherboard.socket) && by.cpu.socket !== by.motherboard.socket) {
       const options = [
-        ...motherboardOptions((item) => item.socket === by.cpu.socket && item.memoryType === by.cpu.memoryType),
-        ...cpuOptions((item) => item.socket === by.motherboard.socket && item.memoryType === by.motherboard.memoryType)
+        ...motherboardOptions((item) => item.socket === by.cpu.socket && cpuSupportsMemory(by.cpu, item.memoryType)),
+        ...cpuOptions((item) => item.socket === by.motherboard.socket && cpuSupportsMemory(item, by.motherboard.memoryType))
       ].slice(0, 3);
       addIssue(`${by.cpu.name} ile ${by.motherboard.name} farklı işlemci soketi kullanıyor.`, "Uyumlu işlemci veya anakart önerilerinden birini uygula.", options);
     }
-    if (by.cpu && by.motherboard && valueExists(by.cpu.memoryType) && valueExists(by.motherboard.memoryType) && by.cpu.memoryType !== by.motherboard.memoryType) {
-      addIssue("İşlemci ve anakartın bellek standardı eşleşmiyor.", "İşlemci ve anakartla uyumlu bir anakart seç.", motherboardOptions((item) => item.socket === by.cpu.socket && item.memoryType === by.cpu.memoryType));
+    if (by.cpu && by.motherboard && !cpuSupportsMemory(by.cpu, by.motherboard.memoryType)) {
+      addIssue("İşlemci ve anakartın bellek standardı eşleşmiyor.", "İşlemciyle uyumlu bir anakart seç.", motherboardOptions((item) => item.socket === by.cpu.socket && cpuSupportsMemory(by.cpu, item.memoryType)));
     }
 
     // Bellek ↔ anakart türü, yuva sayısı ve kapasite
@@ -199,7 +201,8 @@
     }
 
     const requiredCategories = catalog.categories.filter((item) => item.id !== "all");
-    return { issues, complete: requiredCategories.every((item) => by[item.id]), estimatedPower };
+    return { issues, complete: requiredCategories.every((item) => by[item.id]), estimatedPower,
+      needsVerification: items.some(item => item.needsVerification) };
   }
   window.PCCompatibility = { checkCompatibility };
 })();

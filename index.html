@@ -10,10 +10,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="src/styles/main.css?v=photos-fix" />
-    <script src="src/scripts/catalog.js" defer></script>
+    <script src="src/scripts/catalog.js?v=catalog-400" defer></script>
+    <script src="src/scripts/catalog-expansion.js" defer></script>
     <script src="src/scripts/product-images.js?v=last-photo-29cceb7" defer></script>
+    <script src="src/scripts/product-images-extra.js" defer></script>
     <script src="src/scripts/builder.js" defer></script>
-    <script src="src/scripts/compatibility.js" defer></script>
+    <script src="src/scripts/compatibility.js?v=catalog-400" defer></script>
     <script src="src/scripts/storage.js" defer></script>
     <script src="src/scripts/ui.js" defer></script>
     <script src="src/scripts/three-scene.js" defer></script>
@@ -127,6 +129,7 @@
             <label class="search-box"><span aria-hidden="true">⌕</span><input id="catalog-search" type="search" placeholder="Parça ara..." aria-label="Parça ara" /><kbd>/</kbd></label>
           </div>
           <div class="catalog-controls"><div class="category-tabs" id="category-tabs" role="tablist" aria-label="Parça kategorileri"></div><div class="sort-label"><span class="sort-indicator"></span> ÖNERİLEN PARÇALAR</div></div>
+          <p class="summary-note">Her kategoride 50 model bulunur. Fiyatlar USD tahminidir. Eksik ölçü ve bağlantı bilgilerini satın almadan önce üreticiden doğrula.</p>
           <div class="product-grid" id="product-grid"></div>
           <div class="empty-results" id="empty-results" hidden>Bu aramaya uygun parça bulunamadı.</div>
         </section>

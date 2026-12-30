@@ -136,10 +136,10 @@ addParts("memory", "BELLEK", "▤", [
 ]);
 
 addParts("gpu", "EKRAN KARTI", "▰", [
-  { id: "gpu-5050", brand: "NVIDIA", name: "GeForce RTX 5050 8 GB", watts: 130, length: 240, specs: ["8 GB VRAM", "GDDR7"], badge: "GİRİŞ" },
+  { id: "gpu-5050", brand: "GIGABYTE", name: "GeForce RTX 5050 WINDFORCE OC 8 GB", watts: 130, length: 240, specs: ["8 GB VRAM", "GDDR7"], badge: "GİRİŞ" },
   { id: "gpu-5060", brand: "MSI", name: "GeForce RTX 5060 8G", watts: 145, length: 250, specs: ["8 GB VRAM", "GDDR7"] },
   { id: "gpu-5060ti", brand: "GIGABYTE", name: "GeForce RTX 5060 Ti 16G", watts: 180, length: 300, specs: ["16 GB VRAM", "GDDR7"], badge: "POPÜLER" },
-  { id: "gpu-5070", brand: "MSI", name: "GeForce RTX 5070 12G", watts: 250, length: 303, specs: ["12 GB VRAM", "GDDR7"], badge: "POPÜLER" },
+  { id: "gpu-5070", brand: "MSI", name: "GeForce RTX 5070 SHADOW 3X OC 12G", watts: 250, length: 303, specs: ["12 GB VRAM", "GDDR7"], badge: "POPÜLER" },
   { id: "gpu-5070ti", brand: "ASUS", name: "GeForce RTX 5070 Ti 16G", watts: 300, length: 330, specs: ["16 GB VRAM", "GDDR7"] },
   { id: "gpu-5080", brand: "GIGABYTE", name: "GeForce RTX 5080 16G", watts: 360, length: 342, specs: ["16 GB VRAM", "GDDR7"], badge: "ÜST SEVİYE" },
   { id: "gpu-5090", brand: "MSI", name: "GeForce RTX 5090 32G", watts: 575, length: 359, specs: ["32 GB VRAM", "GDDR7"], badge: "AMİRAL GEMİSİ" },
